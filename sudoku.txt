@@ -1,0 +1,117 @@
+#include <stdio.h>
+#include <math.h>
+#include <stdbool.h>
+#include <stdlib.h>
+
+#define MAX_N 36  // Supports up to 36x36 (digits + letters)
+
+int N;              // Size of the grid (N x N)
+int SUBGRID;        // Size of the subgrid (sqrt(N))
+int grid[MAX_N][MAX_N];
+
+// Print Sudoku grid
+void printGrid() {
+    for (int i = 0; i < N; i++) {
+        for (int j = 0; j < N; j++) {
+            if (N <= 9)
+                printf("%d ", grid[i][j]);
+            else {
+                if (grid[i][j] <= 9)
+                    printf("%d ", grid[i][j]);
+                else
+                    printf("%c ", 'A' + grid[i][j] - 10);
+            }
+        }
+        printf("\n");
+    }
+}
+
+// Check if num is safe to place
+bool isSafe(int row, int col, int num) {
+    // Row and Column check
+    for (int i = 0; i < N; i++) {
+        if (grid[row][i] == num || grid[i][col] == num)
+            return false;
+    }
+
+    // Subgrid check
+    int startRow = row - row % SUBGRID;
+    int startCol = col - col % SUBGRID;
+    for (int i = 0; i < SUBGRID; i++) {
+        for (int j = 0; j < SUBGRID; j++) {
+            if (grid[startRow + i][startCol + j] == num)
+                return false;
+        }
+    }
+
+    return true;
+}
+
+// Solve Sudoku using backtracking
+bool solveSudoku() {
+    for (int row = 0; row < N; row++) {
+        for (int col = 0; col < N; col++) {
+            if (grid[row][col] == 0) {
+                for (int num = 1; num <= N; num++) {
+                    if (isSafe(row, col, num)) {
+                        grid[row][col] = num;
+                        if (solveSudoku())
+                            return true;
+                        grid[row][col] = 0;  // Backtrack
+                    }
+                }
+                return false;  // Trigger backtracking
+            }
+        }
+    }
+    return true;
+}
+
+// Check if N is a perfect square
+bool isPerfectSquare(int num) {
+    int root = (int)sqrt(num);
+    return root * root == num;
+}
+
+int main() {
+    printf("LET'S PLAY SUDOKU...\n");
+    printf("You give me the input grid & I'll aolve it if there exists a solution.\n");
+    printf("Enter size of Sudoku (N x N), N must be a perfect square (e.g., 4, 9, 16): ");
+    scanf("%d", &N);
+
+    if (!isPerfectSquare(N) || N > MAX_N) {
+        printf("Invalid size. Must be a perfect square <= %d.\n", MAX_N);
+        return 1;
+    }
+
+    SUBGRID = (int)sqrt(N);
+
+    printf("Enter the Sudoku grid (use 0 for empty cells):\n");
+    for (int i = 0; i < N; i++) {
+        for (int j = 0; j < N; j++) {
+            if (N <= 9) {
+                scanf("%d", &grid[i][j]);
+            } else {
+                char val[3];
+                scanf("%s", val);
+                if (val[0] >= '0' && val[0] <= '9')
+                    grid[i][j] = val[0] - '0';
+                else if (val[0] >= 'A' && val[0] <= 'Z')
+                    grid[i][j] = val[0] - 'A' + 10;
+                else
+                    grid[i][j] = 0;
+            }
+        }
+    }
+
+    printf("\nSolving Sudoku...\n");
+
+    if (solveSudoku()) {
+        printf("\nSolved Sudoku:\n");
+        printGrid();
+    } else {
+        printf("No solution exists.\n");
+    }
+
+    return 0;
+}
